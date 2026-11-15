@@ -30,16 +30,23 @@ DEFAULT_TMUX_SESSION_PATHS=(
   "$WIN_HOME"
 )
 
+template_paths() {
+  find "$CONFIG_TEMPLATES_DIR" -name '*.sh' ! -name 'default.sh' |
+    sed "s|^$CONFIG_TEMPLATES_DIR/|$HOME/|; s|\.sh$||" |
+    sort
+}
+
 if [[ -n "$TMUX_SESSION_PATHS" ]]; then
   IFS=: read -ra PATHS <<<"$TMUX_SESSION_PATHS"
 else
-  PATHS=("${DEFAULT_TMUX_SESSION_PATHS[@]}")
+  mapfile -t TEMPLATE_PATHS < <(template_paths)
+  PATHS=("${DEFAULT_TMUX_SESSION_PATHS[@]}" "${TEMPLATE_PATHS[@]}")
 fi
 
 get_paths() {
   for p in "${PATHS[@]}"; do
     [[ -d "$p" ]] && echo "$p"
-  done
+  done | awk '!seen[$0]++'
 }
 
 print_usage() {
