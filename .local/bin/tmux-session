@@ -56,7 +56,7 @@ Attach to a tmux session for a directory.
 
 Options:
   -h, --help                  Show this help message and exit.
-  -a, --active-dirs           Pick from active tmux session paths via fzf.
+  -a, --active-dirs           Pick from active tmux sessions by name via fzf.
   -d, --dirs [dir...]         List known directories. If paths are given, override the list.
   -D, --append-dirs [dir...]  Append directories to the list for this invocation."
 }
@@ -176,11 +176,11 @@ main() {
 
   elif $active_dirs; then
     local selected
-    selected=$(tmux list-sessions -F "#{session_path}" 2>/dev/null |
-      sed "s|^$HOME|~|" |
+    selected=$(tmux list-sessions -F "#{session_name}" 2>/dev/null |
       fzf --prompt="active session> ")
     [[ -z "$selected" ]] && exit 1
-    target_path="${selected/#\~/$HOME}"
+    attach_or_switch "$selected"
+    exit 0
 
   else
     mapfile -t pool < <(get_paths)
