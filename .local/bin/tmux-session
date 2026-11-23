@@ -176,7 +176,12 @@ main() {
 
   elif $active_dirs; then
     local selected
-    selected=$(tmux list-sessions -F "#{session_name}" 2>/dev/null |
+    # Most recently used first, current session hidden so Enter switches away
+    local current
+    current=$(tmux display-message -p "#{session_name}" 2>/dev/null)
+    selected=$(tmux list-sessions -F "#{session_last_attached} #{session_name}" 2>/dev/null |
+      sort -rn | cut -d' ' -f2- |
+      awk -v current="$current" '$0 != current' |
       fzf --prompt="active session> ")
     [[ -z "$selected" ]] && exit 1
     attach_or_switch "$selected"
