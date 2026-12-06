@@ -23,7 +23,7 @@ sleep 1
 tmux send-keys -t "${name}:main" 'nvim' C-m
 tmux send-keys -t "${name}:claude" 'claude' C-m
 tmux send-keys -t "${name}:srv.0" "$ssh_cmd" C-m
-tmux send-keys -t "${name}:srv.1" "$ssh_cmd 'cd ~/homelab && docker compose logs -f --tail 50; exec \$SHELL -l'" C-m
+tmux send-keys -t "${name}:srv.1" "$ssh_cmd 'cd ~/homelab/home-srv01 && docker compose logs -f --tail 50; exec \$SHELL -l'" C-m
 
 tmux select-pane -t "${name}:srv.0"
 tmux select-window -t "$name:main"
