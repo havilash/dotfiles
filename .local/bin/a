@@ -1,5 +1,0 @@
-main() {
-  claude --model haiku --effort low -p "$*" < /dev/null
-}
-
-main "$@"

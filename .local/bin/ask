@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Quick tldr-style answers: no tools, no file access, no CLAUDE.md rules, no saved session.
+# Usage: ask "question"   or, for text with quotes/pipes:   ask <<'EOF' ... EOF
+
+readonly SYSTEM_PROMPT="Never output tool calls or mention tools, running commands or testing. \
+Answer directly, tldr-style: a few lines or a command example. No preamble."
+
+main() {
+  local question="$*"
+  [[ -z "$question" ]] && question="$(cat)"
+  CLAUDE_CODE_DISABLE_CLAUDE_MDS=1 claude --model haiku --effort low -p "$question" \
+    --tools "" \
+    --no-session-persistence \
+    --append-system-prompt "$SYSTEM_PROMPT" \
+    < /dev/null
+}
+
+main "$@"
