@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Tracks today's traffic on a network interface and optionally alerts once per day above a limit.
+set -euo pipefail
+
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/net-usage"
+
+usage() {
+  cat <<'EOF'
+Usage: net-usage [OPTIONS] INTERFACE
+
+Print today's received+sent traffic on INTERFACE. Run it regularly (e.g. from cron),
+since traffic is only counted between runs.
+
+Options:
+  -l, --limit SIZE   send a `notify` alert once per day above SIZE (e.g. 5G, 500M)
+  -h, --help         show this help
+
+INTERFACE is a Linux interface (/sys/class/net) or, under WSL, a Windows adapter name.
+
+Example cron entry (every 10 minutes):
+  */10 * * * * $HOME/.local/bin/net-usage --limit 5G Tailscale
+EOF
+}
+
+read_counter() {
+  local stats="/sys/class/net/$1/statistics"
+  if [[ -d "$stats" ]]; then
+    echo $(( $(<"$stats/rx_bytes") + $(<"$stats/tx_bytes") ))
+    return
+  fi
+  powershell.exe -NoProfile -Command \
+    "\$s = Get-NetAdapterStatistics -Name '$1' -ErrorAction Stop; \$s.ReceivedBytes + \$s.SentBytes" | tr -d '\r'
+}
+
+limit=""
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -l|--limit) limit=$(numfmt --from=iec "$2"); shift 2 ;;
+    -h|--help) usage; exit 0 ;;
+    *) break ;;
+  esac
+done
+[[ $# -eq 1 ]] || { usage >&2; exit 2; }
+interface="$1"
+
+state_file="$STATE_DIR/$interface"
+today=$(date +%F)
+counter=$(read_counter "$interface")
+day="$today" total=0 last="$counter" alerted=0
+[[ -f "$state_file" ]] && read -r day total last alerted <"$state_file"
+[[ "$day" == "$today" ]] || { total=0; alerted=0; }
+
+# Counters restart at zero after a reboot or adapter reset.
+(( counter >= last )) && total=$(( total + counter - last )) || total=$(( total + counter ))
+
+if [[ -n "$limit" ]] && (( total > limit && ! alerted )); then
+  notify "High network usage" "$interface: $(numfmt --to=iec "$total") today"
+  alerted=1
+fi
+
+mkdir -p "$STATE_DIR"
+echo "$today $total $counter $alerted" >"$state_file"
+echo "$interface: $(numfmt --to=iec "$total")"
