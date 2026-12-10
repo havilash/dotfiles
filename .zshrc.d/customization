@@ -29,6 +29,7 @@ plugins=(
     # zsh-autosuggestions
     # zsh-syntax-highlighting
     # fast-syntax-highlighting
+    aws
     copyfile
     copybuffer
     dirhistory
