@@ -20,3 +20,5 @@ export PATH=$PATH:~/.local/share/bob/nvim-bin/
 export PATH=$PATH:~/.fzf/bin
 export PATH=$PATH:~/flutter/bin
 export PATH=$PATH:$ANDROID_HOME/platform-tools
+
+command -v wslview >/dev/null && export BROWSER=wslview
