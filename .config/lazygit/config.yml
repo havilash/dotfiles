@@ -1,0 +1,33 @@
+gui:
+  sidePanelWidth: 0.25
+  expandFocusedSidePanel: true
+  showBottomLine: false
+  nerdFontsVersion: "3"
+  showFileTree: true
+git:
+  paging:
+    colorArg: always
+    pager: >-
+      delta --paging=never
+      --syntax-theme=Nord
+      --keep-plus-minus-markers
+      --minus-style='syntax #3b2a30'
+      --minus-emph-style='syntax #6b3640'
+      --plus-style='syntax #2a3a30'
+      --plus-emph-style='syntax #3d5c45'
+      --line-numbers
+      --line-numbers-left-format='{nm:>4} '
+      --line-numbers-right-format='{np:>4} │ '
+      --line-numbers-zero-style='#4C566A'
+      --line-numbers-minus-style='#BF616A'
+      --line-numbers-plus-style='#A3BE8C'
+      --line-numbers-left-style='#4C566A'
+      --line-numbers-right-style='#4C566A'
+      --whitespace-error-style='reverse #BF616A'
+      --file-style='bold #88C0D0'
+      --file-modified-label='modified:'
+      --file-decoration-style=none
+      --hunk-header-style='line-number syntax'
+      --hunk-header-decoration-style=none
+  log:
+    showGraph: always
