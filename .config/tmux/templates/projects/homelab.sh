@@ -7,7 +7,6 @@ ssh_cmd="srv $host on && ssh -t $host"
 
 tmux new-session -d -s "$name" -c "$path" -n 'main'
 tmux new-window -d -t "$name" -n 'srv' -c "$path"
-tmux new-window -d -t "$name" -n 'git' -c "$path"
 tmux new-window -d -t "$name" -n 'agent' -c "$path"
 
 tmux split-window -h -t "${name}:srv.0" -c "$path"
@@ -21,7 +20,6 @@ tmux set -p -t "${name}:srv.1" @title 'logs'
 tmux set -p -t "${name}:srv.2" @title 'local'
 
 sleep 1
-tmux send-keys -t "${name}:git" 'lazygit' C-m
 tmux send-keys -t "${name}:main" 'nvim' C-m
 tmux send-keys -t "${name}:agent" 'claude' C-m
 tmux send-keys -t "${name}:srv.0" "$ssh_cmd" C-m

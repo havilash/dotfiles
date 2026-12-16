@@ -10,7 +10,6 @@ tmux new-session -d -s "$name" -c "$path" -n 'main'
 tmux new-window -d -t "$name" -n 'dashboard' -c "$dashboard"
 tmux new-window -d -t "$name" -n 'serverless' -c "$serverless"
 tmux new-window -d -t "$name" -n 'run' -c "$path"
-tmux new-window -d -t "$name" -n 'git' -c "$path"
 tmux new-window -d -t "$name" -n 'agent' -c "$path"
 
 tmux split-window -v -t "${name}:run.0" -c "$dashboard/app"
@@ -30,7 +29,6 @@ tmux set -p -t "${name}:run.3" @title 'shell'
 tmux select-pane -t "${name}:run.0"
 
 sleep 1
-tmux send-keys -t "${name}:git" 'lazygit' C-m
 tmux send-keys -t "${name}:main" 'nvim' C-m
 tmux send-keys -t "${name}:dashboard" 'nvim' C-m
 tmux send-keys -t "${name}:serverless" 'nvim' C-m
